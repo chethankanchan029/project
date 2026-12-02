@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="Find your way around BMS Institute of Technology and Management with Campus Navigator.">
+  <title>Campus Navigator | BMSIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Campus Navigator home">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-copy">
+        <strong>BMS Institute of Technology and Management</strong>
+        <span>Campus Navigator</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#explore">Explore</a>
+      <a class="nav-link" href="#campus-map">Campus map</a>
+      <a class="nav-link" href="#emergency">Emergency</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+    <a class="header-cta" href="#campus-map">Find a location <span aria-hidden="true">↗</span></a>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"></path></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR GUIDE TO BMSIT</p>
+        <h1>Your first visit,<br><span>made easier.</span></h1>
+        <p class="hero-description">Find the places that matter and feel at home on campus. Search for a destination or explore by category.</p>
+        <form class="hero-search" id="searchForm" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="searchInput" type="search" placeholder="Where would you like to go?" autocomplete="off" aria-label="Search campus locations">
+          <button id="voiceSearch" class="voice-search-button" type="button" aria-label="Search by voice" aria-pressed="false" title="Search by voice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"></path></svg>
+          </button>
+          <button type="submit">Search <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="search-hint"><span aria-hidden="true">↳</span> Try “CSE department”, “library”, or “admissions”</p>
+        <p id="voiceStatus" class="voice-status" role="status" aria-live="polite" hidden></p>
+        <div id="searchResult" class="search-result" aria-live="polite" hidden></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="art-campus">
+          <div class="art-building building-main"><span class="building-roof"></span><span class="building-columns"></span></div>
+          <div class="art-building building-side"></div>
+          <div class="art-tree tree-one"></div>
+          <div class="art-tree tree-two"></div>
+          <div class="art-tree tree-three"></div>
+          <span class="art-path path-one"></span>
+          <span class="art-path path-two"></span>
+          <span class="art-pin"><span></span></span>
+          <span class="art-label">BMSIT CAMPUS</span>
+        </div>
+        <span class="art-spark spark-one">✳</span>
+        <span class="art-spark spark-two">✦</span>
+      </div>
+    </section>
+
+    <section class="explore-section section-wrap" id="explore">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">GETTING AROUND</p>
+          <h2>What are you looking for?</h2>
+        </div>
+        <p class="section-subtitle">Choose a category to see places on campus.</p>
+      </div>
+      <div class="category-grid">
+        <button class="category-card" data-category="Departments">
+          <span class="category-icon icon-departments" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"></path></svg></span>
+          <span class="category-copy"><strong>Departments</strong><span>Find academic departments</span></span>
+          <span class="category-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="category-card" data-category="Laboratories">
+          <span class="category-icon icon-labs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v7l-5.5 9.2A1.8 1.8 0 0 0 6 22h12a1.8 1.8 0 0 0 1.5-2.8L14 10V3M8 16h8"></path></svg></span>
+          <span class="category-copy"><strong>Laboratories</strong><span>Explore labs and workspaces</span></span>
+          <span class="category-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="category-card" data-category="Offices">
+          <span class="category-icon icon-offices" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-5h4v5"></path></svg></span>
+          <span class="category-copy"><strong>Offices</strong><span>Get help with campus services</span></span>
+          <span class="category-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="category-card" data-category="Facilities">
+          <span class="category-icon icon-facilities" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-6h6v6M9 10h.01M15 10h.01"></path></svg></span>
+          <span class="category-copy"><strong>Facilities</strong><span>Discover spaces and amenities</span></span>
+          <span class="category-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="route-section section-wrap" id="route-finder">
+      <div class="section-heading route-heading">
+        <div>
+          <p class="section-kicker">PLAN YOUR VISIT</p>
+          <h2>Find the shortest route</h2>
+        </div>
+        <p class="section-subtitle">Choose two places to see a suggested campus route.</p>
+      </div>
+      <form id="routeForm" class="route-form">
+        <label class="route-field">
+          <span>From</span>
+          <select id="routeSource" required aria-label="From"></select>
+        </label>
+        <button id="swapRoute" class="route-swap" type="button" aria-label="Swap From and To" title="Swap From and To">⇄</button>
+        <label class="route-field">
+          <span>To</span>
+          <select id="routeDestination" required aria-label="To"></select>
+        </label>
+        <button class="route-submit" type="submit">Find route <span aria-hidden="true">↗</span></button>
+        <p id="routeResult" class="route-result" role="status" aria-live="polite">Choose a starting point and destination to get a route.</p>
+      </form>
+      <p class="route-note">Suggested routes are illustrative; confirm campus paths and access with staff.</p>
+    </section>
+
+    <section class="emergency-section section-wrap" id="emergency">
+      <div class="section-heading emergency-heading">
+        <div>
+          <p class="section-kicker">HELP WHEN YOU NEED IT</p>
+          <h2>Emergency assistance</h2>
+        </div>
+        <p class="section-subtitle">Campus support contacts and where to find them.</p>
+      </div>
+      <div id="emergencyContacts" class="emergency-grid"></div>
+      <p class="emergency-note">Campus phone numbers have not been verified. Confirm contacts with BMSIT before relying on this directory.</p>
+    </section>
+
+    <section class="map-section section-wrap" id="campus-map">
+      <div class="section-heading map-heading">
+        <div>
+          <p class="section-kicker">CAMPUS AT A GLANCE</p>
+          <h2>Explore the campus</h2>
+        </div>
+        <p class="section-subtitle">Select a pin or search for a place to get started.</p>
+      </div>
+      <div class="map-layout">
+        <aside class="map-sidebar" aria-label="Campus location search results">
+          <label class="map-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="mapSearchInput" type="search" placeholder="Search places..." autocomplete="off" aria-label="Search places">
+            <button id="clearSearch" type="button" aria-label="Clear search">×</button>
+          </label>
+          <div class="map-list-heading"><strong id="resultTitle">Popular places</strong><span id="resultCount">8 locations</span></div>
+          <div id="locationList" class="location-list"></div>
+          <p class="map-note">Illustrative campus map for visitor orientation.</p>
+        </aside>
+        <div class="map-panel" aria-label="Interactive campus map">
+          <div id="map" class="campus-map">
+            <div id="mapContent" class="map-content">
+              <img src="images/campus-map.jpg" alt="Illustrative campus map with academic buildings and campus paths">
+              <svg id="routeOverlay" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
+                <polyline id="routeOutline" class="route-line route-outline" pathLength="1" points=""></polyline>
+                <polyline id="routePath" class="route-line route-blue" pathLength="1" points=""></polyline>
+                <polyline id="routeHighlightOutline" class="route-highlight route-highlight-outline" points=""></polyline>
+                <polyline id="routeHighlightPath" class="route-highlight route-highlight-line" points=""></polyline>
+                <circle id="routeStart" class="route-start-marker" r="13"></circle>
+                <g id="routeDestinationPin" class="route-destination-marker">
+                  <path d="M0 0C-3-5-14-16-14-24a14 14 0 1 1 28 0C14-16 3-5 0 0Z"></path>
+                  <circle cx="0" cy="-24" r="4"></circle>
+                </g>
+              </svg>
+              <div id="markers" aria-label="Campus location markers"></div>
+            </div>
+            <div class="map-controls">
+              <button id="clearRoute" class="clear-route-button" type="button" hidden>Clear route</button>
+              <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+              <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+              <button id="locate" type="button" aria-label="Reset map view">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"></path></svg>
+              </button>
+            </div>
+          </div>
+          <article id="routeInfoCard" class="route-info-card" aria-label="Route information" aria-live="polite" hidden></article>
+          <article id="detailCard" class="detail-card" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="about">
+    <a class="footer-brand" href="#home"><span class="footer-mark">B</span><span>Campus Navigator</span></a>
+    <p>A student project helping first-time visitors find their way around BMS Institute of Technology and Management.</p>
+    <span class="footer-credit">Made for the BMSIT community <span aria-hidden="true">✦</span></span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

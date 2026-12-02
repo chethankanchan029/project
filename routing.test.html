@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Routing unit tests</title>
+</head>
+<body>
+  <h1>Routing unit tests</h1>
+  <ol id="results"></ol>
+  <script type="module">
+    import { findRoute } from "./routing.js";
+
+    const results = document.getElementById("results");
+    const cases = [
+      ["same start and end", () => {
+        const route = findRoute("library", "library");
+        if (JSON.stringify(route) !== JSON.stringify({
+          path: ["library"],
+          coordinates: [{ x: 370, y: 330 }],
+          totalPixels: 0
+        })) {
+          throw new Error(`Unexpected route: ${JSON.stringify(route)}`);
+        }
+      }],
+      ["unknown id", () => {
+        if (findRoute("missing", "library") !== null) {
+          throw new Error("Expected null for an unknown node id");
+        }
+      }],
+      ["Library to Engineering shortest route", () => {
+        const route = findRoute("library", "engineering");
+        const expectedPath = ["library", "r_370", "r_645", "j_center", "r_1050", "engineering"];
+        if (!route || JSON.stringify(route.path) !== JSON.stringify(expectedPath)) {
+          throw new Error(`Unexpected path: ${JSON.stringify(route && route.path)}`);
+        }
+        if (Math.abs(route.totalPixels - 1010) > 0.01) {
+          throw new Error(`Expected about 1010 pixels, got ${route.totalPixels}`);
+        }
+      }],
+      ["all building and entrance routes avoid building footprints", async () => {
+        const graph = await fetch("./graph.json").then(response => response.json());
+        const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+        const edgeKeys = new Set(graph.edges.map(({ from, to }) => [from, to].sort().join("|")));
+        const footprints = [
+          { name: "Library", left: 260, right: 482, top: 180, bottom: 332, doors: ["library", "library_e"] },
+          { name: "Science", left: 560, right: 732, top: 220, bottom: 372, doors: ["science", "science_w"] },
+          { name: "Engineering", left: 920, right: 1182, top: 220, bottom: 372, doors: ["engineering", "engineering_e"] },
+          { name: "Admin", left: 1220, right: 1402, top: 220, bottom: 372, doors: ["admin", "admin_w"] },
+          { name: "Student Hub", left: 260, right: 482, top: 610, bottom: 772, doors: ["studenthub", "studenthub_e"] },
+          { name: "Arts", left: 560, right: 742, top: 610, bottom: 772, doors: ["arts", "arts_w"] },
+          { name: "Auditorium", left: 920, right: 1182, top: 610, bottom: 772, doors: ["auditorium", "auditorium_e"] },
+          { name: "Sports", left: 1230, right: 1402, top: 610, bottom: 772, doors: ["sports", "sports_w"] }
+        ];
+        const segmentCutsFootprint = (from, to, footprint) => {
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const steps = Math.ceil(Math.hypot(dx, dy));
+          for (let step = 1; step < steps; step += 1) {
+            const progress = step / steps;
+            const x = from.x + dx * progress;
+            const y = from.y + dy * progress;
+            if (x <= footprint.left || x >= footprint.right || y <= footprint.top || y >= footprint.bottom) continue;
+            const isAtDoor = footprint.doors.some(id => {
+              const door = nodes.get(id);
+              return Math.hypot(x - door.x, y - door.y) <= 6;
+            });
+            if (!isAtDoor) return true;
+          }
+          return false;
+        };
+
+        for (const edge of graph.edges) {
+          const from = nodes.get(edge.from);
+          const to = nodes.get(edge.to);
+          for (const footprint of footprints) {
+            if (segmentCutsFootprint(from, to, footprint)) {
+              throw new Error(`Edge ${edge.from} -> ${edge.to} cuts through ${footprint.name}`);
+            }
+          }
+        }
+
+        const locations = graph.nodes.filter(node => node.name !== null);
+        let testedPairs = 0;
+        for (const start of locations) {
+          for (const destination of locations) {
+            testedPairs += 1;
+            const route = findRoute(start.id, destination.id);
+            if (!route) throw new Error(`No route from ${start.name} to ${destination.name}`);
+            for (let index = 1; index < route.path.length; index += 1) {
+              const key = [route.path[index - 1], route.path[index]].sort().join("|");
+              if (!edgeKeys.has(key)) {
+                throw new Error(`Route from ${start.name} to ${destination.name} uses a missing edge`);
+              }
+            }
+          }
+        }
+        if (testedPairs !== 144) throw new Error(`Expected 144 ordered pairs, tested ${testedPairs}`);
+      }],
+      ["search route info and turn-step highlighting", async () => {
+        const frame = document.createElement("iframe");
+        frame.title = "Route info test";
+        frame.style.cssText = "position:fixed;left:-10000px;top:0;width:1200px;height:900px;border:0";
+        const loaded = new Promise((resolve, reject) => {
+          frame.addEventListener("load", resolve, { once: true });
+          frame.addEventListener("error", reject, { once: true });
+        });
+        frame.src = "./index.html";
+        document.body.append(frame);
+
+        const waitFor = async predicate => {
+          const deadline = Date.now() + 5000;
+          while (Date.now() < deadline) {
+            if (predicate()) return;
+            await new Promise(resolve => setTimeout(resolve, 25));
+          }
+          throw new Error("Timed out waiting for the campus route UI");
+        };
+
+        try {
+          await loaded;
+          const app = frame.contentWindow;
+          const appDocument = app.document;
+          await waitFor(() => appDocument.querySelector("#routeSource").options.length > 1);
+          const search = appDocument.querySelector("#mapSearchInput");
+          search.value = "Library";
+          search.dispatchEvent(new app.Event("input", { bubbles: true }));
+          appDocument.querySelector('.location-card[data-id="6"]').click();
+          await waitFor(() =>
+            appDocument.querySelector("#routeDestination").value === "library"
+            && !appDocument.querySelector("#routeInfoCard").hidden
+          );
+          if (!appDocument.querySelector("#routeOverlay").classList.contains("has-route")) {
+            throw new Error("Selecting a searched location did not draw a route");
+          }
+
+          const source = appDocument.querySelector("#routeSource");
+          const destination = appDocument.querySelector("#routeDestination");
+          source.value = "library";
+          source.dispatchEvent(new app.Event("change", { bubbles: true }));
+          destination.value = "engineering";
+          destination.dispatchEvent(new app.Event("change", { bubbles: true }));
+          await waitFor(() =>
+            appDocument.querySelector(".route-info-endpoints").textContent === "Library → Engineering"
+          );
+
+          const metrics = Array.from(appDocument.querySelectorAll(".route-metric strong"), item => item.textContent);
+          if (JSON.stringify(metrics) !== JSON.stringify(["101 m", "1 min 12 sec"])) {
+            throw new Error(`Unexpected walking metrics: ${JSON.stringify(metrics)}`);
+          }
+          const steps = Array.from(appDocument.querySelectorAll(".route-step-button span:nth-child(2)"), item => item.textContent);
+          const expectedSteps = [
+            "Exit Library and head south.",
+            "Turn left onto the main road.",
+            "Turn left at Engineering.",
+            "Arrive at Engineering."
+          ];
+          if (JSON.stringify(steps) !== JSON.stringify(expectedSteps)) {
+            throw new Error(`Unexpected turn-by-turn steps: ${JSON.stringify(steps)}`);
+          }
+
+          appDocument.querySelectorAll(".route-step-button")[1].click();
+          await waitFor(() => appDocument.querySelector("#routeOverlay").classList.contains("has-highlight"));
+          const highlightedPoints = appDocument.querySelector("#routeHighlightPath").getAttribute("points");
+          if (highlightedPoints !== "370,515 645,515 810,515 1050,515") {
+            throw new Error(`Unexpected highlighted segment: ${highlightedPoints}`);
+          }
+        } finally {
+          frame.remove();
+        }
+      }]
+    ];
+
+    let failures = 0;
+    for (const [name, run] of cases) {
+      const item = document.createElement("li");
+      try {
+        await run();
+        item.textContent = `PASS: ${name}`;
+      } catch (error) {
+        failures += 1;
+        item.textContent = `FAIL: ${name} — ${error.message}`;
+      }
+      results.append(item);
+    }
+
+    document.body.dataset.testStatus = failures === 0 ? "passed" : "failed";
+    document.title = `${failures === 0 ? "PASS" : "FAIL"} - Routing unit tests`;
+  </script>
+</body>
+</html>
